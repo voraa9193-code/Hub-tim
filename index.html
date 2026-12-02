@@ -1,78 +1,180 @@
-<script>
-const SB='https://ootxithueovjcsbhjuub.supabase.co';
-const KEY='sb_publishable_H1arozjvnZpPIZ2YXATKGA_lh0GJgld';
-const SS='hubtim_sess';
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A'm Stream — Hub Tim</title>
+<style>
+  :root{--blue:#1e90ff;--cyan:#22d3ee;--lime:#9ee62a;--pink:#f472b6;--vio:#a78bfa;
+    --bg:#04080f;--fg:#dce9f7;--mut:#7e93ab;--card:#0a1421;--inp:#081120;--bd:#173355}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:14px;
+    background-image:radial-gradient(700px 320px at 50% -120px,rgba(30,144,255,.30),transparent 70%);background-repeat:no-repeat}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  .mono{font-family:ui-monospace,Menlo,monospace}
+  header.hud{border-bottom:1px solid var(--bd);padding-bottom:10px;margin-bottom:12px}
+  .hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .play{width:0;height:0;border-left:12px solid var(--lime);border-top:7px solid transparent;border-bottom:7px solid transparent;
+    filter:drop-shadow(0 0 8px rgba(158,230,42,.85))}
+  .bm{font-size:19px;font-weight:800;letter-spacing:.14em;font-style:italic;
+    background:linear-gradient(180deg,#ffffff,#9fd4ff 55%,#1e90ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bm b{font-weight:800}
+  .brand small{flex-basis:100%;font-size:9px;letter-spacing:.3em;color:var(--mut);font-weight:400;margin-top:2px;font-style:italic}
+  .hud-meta{font-size:10px;color:var(--mut);text-align:right;line-height:1.6}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-right:5px;
+    box-shadow:0 0 8px var(--lime);animation:p 1.9s infinite}
+  @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+  .bar{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--bd);
+    border-radius:9px;padding:6px 7px;box-shadow:0 0 20px -10px var(--blue)}
+  .bar select{max-width:150px;padding:6px 8px;font-size:12px}
+  .bar .tag{font-size:9px;letter-spacing:.14em;color:var(--mut)}
+  .btn-in{background:linear-gradient(180deg,#b6f24a,#84c81a);color:#12240a;border:none;border-radius:6px;
+    padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 0 14px -4px var(--lime)}
+  .btn-out{background:linear-gradient(180deg,#fb8fc9,#e0479b);color:#2a0716;border:none;border-radius:6px;
+    padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 0 14px -4px var(--pink)}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+  nav.tabs button{background:transparent;border:1px solid var(--bd);color:var(--mut);padding:6px 10px;
+    border-radius:6px;font-size:10.5px;cursor:pointer;transition:.15s}
+  nav.tabs button:hover{color:var(--fg)}
+  nav.tabs button.active{border-color:var(--blue);color:#9fd4ff;box-shadow:0 0 16px -6px var(--blue)}
+  .panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+  .panel h3{margin:0 0 10px;font-size:10.5px;letter-spacing:.18em;color:var(--mut);font-weight:600}
+  .grid-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:11px 12px;cursor:pointer;text-align:left;color:var(--fg)}
+  .stat b{display:block;font-size:24px;font-weight:700}
+  .stat span{font-size:9.5px;letter-spacing:.1em;color:var(--mut)}
+  .stat.s1 b{color:var(--cyan)}.stat.s2 b{color:var(--lime)}.stat.s3 b{color:var(--blue)}.stat.s4 b{color:var(--pink)}
+  .stat.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset,0 0 18px -8px var(--blue)}
+  input,select{background:var(--inp);border:1px solid var(--bd);color:var(--fg);border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;width:100%}
+  input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(30,144,255,.22)}
+  .row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}
+  .lbl-sm{font-size:9.5px;letter-spacing:.12em;color:var(--mut);display:block;margin-bottom:4px}
+  button.btn{background:linear-gradient(180deg,#4aa8ff,#1e78e0);color:#fff;border:none;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 0 18px -8px var(--blue)}
+  button.ghost{background:transparent;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer}
+  button.ghost:hover{color:var(--fg);border-color:var(--blue)}
+  button.x{background:transparent;border:none;color:var(--mut);cursor:pointer;font-size:13px}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .big button{padding:24px 12px;border:none;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:.1em;cursor:pointer}
+  .big .b1{background:linear-gradient(180deg,#b6f24a,#84c81a);color:#12240a;box-shadow:0 0 26px -8px var(--lime)}
+  .big .b2{background:linear-gradient(180deg,#fb8fc9,#e0479b);color:#2a0716;box-shadow:0 0 26px -8px var(--pink)}
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .col{border-top:2px solid var(--bd);padding-top:8px;min-height:60px}
+  .col.c1{border-top-color:#f59e0b}.col.c2{border-top-color:var(--cyan)}.col.c3{border-top-color:var(--lime)}
+  .col>.lbl{font-size:10px;color:var(--mut);margin-bottom:8px;display:flex;justify-content:space-between}
+  .task{background:#0c1726;border:1px solid var(--bd);border-left:2px solid var(--bd);border-radius:8px;padding:9px;margin-bottom:7px}
+  .task.p-tinggi{border-left-color:var(--pink)}.task.p-sedang{border-left-color:#f59e0b}.task.p-rendah{border-left-color:var(--lime)}
+  .task .t{font-size:12.5px;margin-bottom:6px;line-height:1.4}
+  .task .meta{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .chip{font-size:9.5px;padding:2px 6px;border-radius:4px;border:1px solid currentColor}
+  .chip.tinggi{color:var(--pink)}.chip.sedang{color:#f59e0b}.chip.rendah{color:var(--lime)}
+  .who{font-size:10px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--bd)}
+  .item:last-child{border-bottom:none}
+  .item .txt{font-size:12.5px;line-height:1.5}
+  .item .sub{font-size:10px;color:var(--mut);margin-top:3px}
+  .empty{font-size:11.5px;color:var(--mut);padding:8px 0}
+  .emp{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--bd)}
+  .av{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:700;
+    border:1px solid var(--bd);color:var(--mut);flex:0 0 auto}
+  .emp.on .av{color:var(--lime);border-color:var(--lime);box-shadow:0 0 12px -4px var(--lime)}
+  .emp .nm{font-size:12.5px}.emp .rl{font-size:10px;color:var(--mut)}
+  .emp .st{font-size:9.5px;color:var(--mut)}.emp.on .st{color:var(--lime)}
+  .blk{border:1px solid var(--bd);border-left:3px solid var(--bd);border-radius:9px;padding:10px;margin-bottom:9px;background:#08111d}
+  .blk.pagi{border-left-color:#f59e0b}.blk.siang{border-left-color:var(--cyan)}.blk.sore{border-left-color:var(--vio)}.blk.malam{border-left-color:var(--pink)}
+  .blk .hd{display:flex;justify-content:space-between;margin-bottom:7px}
+  .blk .nm{font-size:11.5px;letter-spacing:.16em;font-weight:700}
+  .blk .hr{font-size:10px;color:var(--mut)}
+  .slot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--bd);font-size:12px}
+  .slot .rg{font-size:10px;color:var(--mut)}
+  .slot .dur{font-size:9.5px;color:var(--mut);border:1px solid var(--bd);border-radius:4px;padding:1px 5px}
+  .slot.dead{opacity:.45}
+  .nowtag{font-size:9px;color:var(--lime);border:1px solid var(--lime);border-radius:4px;padding:1px 5px}
+  .swaptag{font-size:9px;color:var(--vio);border:1px solid var(--vio);border-radius:4px;padding:1px 5px}
+  .swapper{background:#0d1a2b;border:1px solid var(--vio);border-radius:8px;padding:9px;margin:6px 0}
+  .msgs{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+  .msg{max-width:78%;padding:7px 10px;border-radius:9px;font-size:12.5px;background:#0d1a2b;border:1px solid var(--bd);line-height:1.45}
+  .msg.me{align-self:flex-end;border-color:var(--blue);background:#0b2038}
+  .msg .mn{font-size:9.5px;color:var(--mut);display:block;margin-bottom:3px}
+  .login{max-width:330px;margin:26px auto;background:linear-gradient(180deg,#0b1727,#070f19);border:1px solid var(--bd);
+    border-radius:14px;padding:22px;box-shadow:0 0 60px -22px var(--blue)}
+  .login .lg-brand{display:flex;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:800;
+    letter-spacing:.14em;font-style:italic;background:linear-gradient(180deg,#fff,#9fd4ff 55%,#1e90ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .login .lg-sub{font-size:9px;letter-spacing:.32em;color:var(--mut);text-align:center;margin:6px 0 18px;font-style:italic}
+  .note{font-size:9.5px;color:var(--mut);letter-spacing:.14em;margin-top:14px;border-top:1px solid var(--bd);
+    padding-top:10px;text-align:center;font-style:italic}
+  .note b{color:var(--blue);font-style:normal}
+  .warn{font-size:11px;color:var(--pink);margin-top:6px;min-height:14px}
+  .banner{background:#0d1a2b;border:1px solid var(--pink);border-radius:8px;padding:10px;font-size:11.5px;color:var(--pink);margin-bottom:12px}
+  .hint{background:#081120;border:1px dashed var(--bd);border-radius:7px;padding:8px;font-size:10px;color:var(--mut);margin-bottom:12px;line-height:1.6}
+  .hint b{color:var(--lime)}
+</style>
+</head>
+<body><div class="wrap">
+<header class="hud">
+  <div class="hud-top">
+    <div class="brand"><span class="play"></span><span class="bm"><b>A'M</b> STREAM</span>
+      <small id="brandSub">Digital Platform & Marketing</small></div>
+    <div class="hud-meta mono"><span class="dot"></span><span id="onlineCount">0</span> online<br><span id="clock">--:--</span><br>
+      <button class="ghost mono" id="logoutBtn" style="margin-top:5px;display:none">keluar</button></div>
+  </div>
+  <div class="bar" id="barAbsen" style="display:none"></div>
+</header>
+<nav class="tabs" id="tabs" style="display:none"></nav>
+<main id="view"><div class="panel"><div class="empty mono">memuat...</div></div></main>
+<div class="note mono">powered by <b>A'M PROJECT</b></div>
+</div><script>
+const DBK='hubtim_db_v1',SSK='hubtim_sess_v1';
 const SHIFTS=[{id:'pagi',label:'pagi',from:'06.00',to:'12.00'},{id:'siang',label:'siang',from:'12.00',to:'18.00'},{id:'sore',label:'sore',from:'18.00',to:'24.00'},{id:'malam',label:'malam',from:'00.00',to:'06.00'}];
-let sess=null,prof=null,tab='dash',focus=null,swapOpen=null,meSel='',err='';
-let D={emp:[],task:[],ann:[],shift:[],att:[],chat:[],req:[]};
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
-const initials=n=>String(n||'?').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+let D=null,sess=null,prof=null,tab='dash',focus=null,swapOpen=null,meSel='',err='',chatDraft='';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const todayISO=()=>iso(new Date());
-const fmt=s=>{if(!s)return '—';const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+const fmt=s=>{if(!s)return '—';const p=String(s).split('-');return p[2]+'/'+p[1]+'/'+p[0]};
 const dur=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000)+1;
 const shiftDay=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return iso(d)};
-const monday=o=>{const x=new Date();x.setDate(x.getDate()-((x.getDay()+6)%7)+(o||0)*7);return x};
-const hhmm=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-const mins=t=>{const p=t.split('.');return (+p[0])*60+(+p[1])};
-const isAdmin=()=>prof&&prof.role==='leader';
+const monday=o=>{const x=new Date();x.setDate(x.getDate()-((x.getDay()+6)%7)+(o||0)*7);x.setHours(0,0,0,0);return x};
+const hhmm=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d.getTime())?'—':d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};
+const isAdmin=()=>!!prof&&prof.role==='leader';
 const myId=()=>sess?sess.uid:null;
 const empOf=id=>D.emp.find(e=>e.id===id);
 let pStart=iso(monday(0)),pEnd=iso(monday(0).getTime()+6*86400000);
-setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),1000);
-async function call(path,opt){
-  opt=opt||{};
-  const h={'apikey':KEY};
-  if(opt.body!==undefined)h['Content-Type']='application/json';
-  const tok=opt.noauth?null:(opt.token!==undefined?opt.token:(sess&&sess.at));
-  if(tok)h['Authorization']='Bearer '+tok;
-  if(opt.prefer)h['Prefer']=opt.prefer;
-  let r=await fetch(SB+path,{method:opt.method||'GET',headers:h,body:opt.body!==undefined?JSON.stringify(opt.body):undefined});
-  if(r.status===401&&sess&&sess.rt&&!opt.noauth&&!opt.retried){const ok=await refresh();if(ok)return call(path,Object.assign({},opt,{retried:true}))}
-  const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt}
-  if(!r.ok)throw new Error((data&&(data.message||data.msg||data.error_description))||('HTTP '+r.status));
-  return data;
+
+async function hash(s){
+  try{const b=new TextEncoder().encode(s);const h=await crypto.subtle.digest('SHA-256',b);
+    return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return 'x'+h.toString(16)}
 }
-async function refresh(){
-  try{const d=await call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.rt},noauth:true});
-    sess.at=d.access_token;sess.rt=d.refresh_token||sess.rt;localStorage.setItem(SS,JSON.stringify(sess));return true}
-  catch(e){return false}
+function loadDB(){
+  try{D=JSON.parse(localStorage.getItem(DBK)||'null')}catch(e){D=null}
+  if(!D||typeof D!=='object')D={};
+  ['emp','task','ann','shift','att','chat','req'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
+  return D;
 }
-const db={
-  get:(t,q)=>call('/rest/v1/'+t+(q?'?'+q:'')),
-  post:(t,row)=>call('/rest/v1/'+t,{method:'POST',body:row,prefer:'return=representation'}),
-  patch:(t,id,row)=>call('/rest/v1/'+t+'?id=eq.'+id,{method:'PATCH',body:row}),
-  del:(t,id)=>call('/rest/v1/'+t+'?id=eq.'+id,{method:'DELETE'})
-};
-async function loadProf(){
-  const u=await call('/auth/v1/user');
-  sess.uid=u.id;localStorage.setItem(SS,JSON.stringify(sess));
-  const a=await db.get('profiles','id=eq.'+u.id+'&select=*');
-  prof=a&&a[0]||null;
+let bc=null;try{bc=new BroadcastChannel('hubtim_sync')}catch(e){}
+function save(){try{localStorage.setItem(DBK,JSON.stringify(D))}catch(e){err='penyimpanan browser penuh.'}if(bc)bc.postMessage(1)}
+if(bc)bc.onmessage=()=>{loadDB();render()};
+window.addEventListener('storage',e=>{if(e.key===DBK){loadDB();render()}});
+
+const online=id=>{const a=D.att.filter(x=>x.employee===id&&x.at.slice(0,10)===todayISO()).sort((p,q)=>p.at.localeCompare(q.at));return a.length?a[a.length-1].kind==='masuk':false};
+const logToday=()=>{const m={};D.att.filter(a=>a.at.slice(0,10)===todayISO()).forEach(a=>{m[a.employee]=m[a.employee]||{id:a.employee,name:(empOf(a.employee)||{}).full_name||'—',in:null,out:null};if(a.kind==='masuk')m[a.employee].in=hhmm(a.at);else m[a.employee].out=hhmm(a.at)});return Object.values(m)};
+function record(id,kind){
+  if(!id)return;const on=online(id);
+  if(kind==='masuk'&&on){err='sudah tercatat masuk.';render();return}
+  if(kind==='keluar'&&!on){err='belum tercatat masuk.';render();return}
+  D.att.push({id:uid(),employee:id,kind,at:new Date().toISOString()});save();render();
 }
-async function loadAll(){
-  const t=todayISO();
-  try{
-    const r=await Promise.all([
-      db.get('profiles','select=*&order=full_name'),
-      db.get('tasks','select=*,who:assignee(full_name)&order=created_at.desc'),
-      db.get('announcements','select=*&order=pinned.desc,created_at.desc'),
-      db.get('shifts','select=*&order=start_date'),
-      db.get('attendance','select=*&work_date=eq.'+t+'&order=at'),
-      db.get('messages','select=*,who:sender(full_name)&order=created_at&limit=150'),
-      db.get('swap_requests','select=*&order=created_at')]);
-    D.emp=r[0]||[];D.task=r[1]||[];D.ann=r[2]||[];D.shift=r[3]||[];D.att=r[4]||[];D.chat=r[5]||[];D.req=r[6]||[];
-    err='';
-  }catch(e){err='gagal memuat: '+e.message}
-}
-const online=id=>{const a=D.att.filter(x=>x.employee===id).sort((p,q)=>new Date(p.at)-new Date(q.at));return a.length?a[a.length-1].kind==='masuk':false};
-const logToday=()=>{const m={};D.att.forEach(a=>{m[a.employee]=m[a.employee]||{id:a.employee,name:(empOf(a.employee)||{}).full_name||'—',in:null,out:null};if(a.kind==='masuk')m[a.employee].in=hhmm(a.at);else m[a.employee].out=hhmm(a.at)});return Object.values(m)};
 function renderBar(){
   const bar=document.getElementById('barAbsen');
   if(isAdmin()){
     bar.innerHTML='<span class="tag mono">ABSEN</span><select id="me"></select><button class="btn-in mono" data-clock-in>MASUK</button><button class="btn-out mono" data-clock-out>KELUAR</button><span class="mono" id="meState" style="font-size:10px;margin-left:auto"></span>';
-    const sel=document.getElementById('me');sel.innerHTML=D.emp.map(e=>`<option value="${e.id}">${esc(e.full_name)}</option>`).join('');
-    if(!empOf(meSel)&&D.emp[0])meSel=D.emp[0].id;sel.value=meSel;sel.onchange=()=>{meSel=sel.value;render()};
+    const sel=document.getElementById('me');
+    sel.innerHTML=D.emp.map(e=>`<option value="${e.id}">${esc(e.full_name)}</option>`).join('');
+    if(!empOf(meSel)&&D.emp[0])meSel=D.emp[0].id;
+    sel.value=meSel;sel.onchange=()=>{meSel=sel.value;render()};
     const st=document.getElementById('meState');const on=online(meSel);
     st.textContent=empOf(meSel)?(on?'tercatat masuk':'belum absen'):'—';st.style.color=on?'var(--lime)':'var(--mut)';
   }else{
@@ -86,38 +188,46 @@ function renderBar(){
 const ADMIN_TABS=[['dash','ringkasan'],['task','tugas'],['ann','pengumuman'],['shift','shift'],['team','karyawan'],['att','riwayat absen'],['chat','jalur chat'],['akun','akun']];
 const EMP_TABS=[['absen','absen'],['jadwal','jadwal'],['tugas','tugas'],['pengumuman','pengumuman'],['chat','chat'],['akun','akun']];
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;focus=null;swapOpen=null;render()});
-document.getElementById('logoutBtn').onclick=async()=>{try{await call('/auth/v1/logout',{method:'POST'})}catch(e){};sess=null;prof=null;localStorage.removeItem(SS);render()};
-async function render(){
+document.getElementById('logoutBtn').onclick=()=>{sess=null;prof=null;localStorage.removeItem(SSK);tab='dash';render()};
+setInterval(()=>{const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})},1000);
+
+function render(){
+  prof=sess?D.emp.find(e=>e.id===sess.uid)||null:null;
+  if(sess&&!prof){sess=null;localStorage.removeItem(SSK)}
   const tabsEl=document.getElementById('tabs');const show=!!sess&&!!prof;
-  tabsEl.style.display=show?'flex':'none';document.getElementById('barAbsen').style.display=show?'flex':'none';
+  tabsEl.style.display=show?'flex':'none';
+  document.getElementById('barAbsen').style.display=show?'flex':'none';
   document.getElementById('logoutBtn').style.display=show?'inline-block':'none';
   document.getElementById('brandSub').textContent=show?(isAdmin()?'panel leader':'portal karyawan'):'Digital Platform & Marketing';
   const v=document.getElementById('view');
   if(!sess){v.innerHTML=viewLogin();bindLogin();return}
-  if(!prof){v.innerHTML='<div class="banner">Akun ini belum punya profil.</div>';return}
-  await loadAll();
+  if(!prof){v.innerHTML='<div class="banner">akun ini tidak ada lagi.</div>';return}
   const list=isAdmin()?ADMIN_TABS:EMP_TABS;if(!list.some(t=>t[0]===tab))tab=list[0][0];
   tabsEl.innerHTML=list.map(t=>`<button data-tab="${t[0]}" class="mono ${tab===t[0]?'active':''}">${t[1]}</button>`).join('');
   document.getElementById('onlineCount').textContent=D.emp.filter(e=>online(e.id)).length;
   renderBar();
   const body=isAdmin()?(tab==='dash'?viewDash():tab==='task'?viewTask():tab==='ann'?viewAnn():tab==='shift'?viewShift():tab==='team'?viewTeam():tab==='att'?viewAtt():tab==='chat'?viewChat():viewAkun()):(tab==='absen'?viewEmpAbsen():tab==='jadwal'?viewEmpJadwal():tab==='tugas'?viewEmpTask():tab==='pengumuman'?viewEmpAnn():tab==='chat'?viewChat():viewAkun());
-  v.innerHTML=(err?`<div class="banner">${esc(err)}</div>`:'')+body;bind();
+  v.innerHTML=(err?`<div class="banner">${esc(err)}</div>`:'')+body;err='';bind();
 }
-function viewLogin(){return `<div class="login"><div class="lg-brand"><span class="play"></span><span>A'M STREAM</span></div>
-<div class="lg-sub mono">MASUK PANEL</div>
+function viewLogin(){
+  const hint=D.emp.length<=1?`<div class="hint mono">akun awal<br>email <b>leader@am.local</b><br>sandi <b>leader123</b></div>`:'';
+  return `<div class="login"><div class="lg-brand"><span class="play"></span><span>A'M STREAM</span></div>
+<div class="lg-sub mono">MASUK PANEL</div>${hint}
 <div style="margin-bottom:9px"><span class="lbl-sm mono">EMAIL</span><input id="lgId" type="email" autocomplete="username"></div>
 <div><span class="lbl-sm mono">SANDI</span><input id="lgPw" type="password" autocomplete="current-password"></div>
 <div class="warn mono" id="lgWarn"></div><button class="btn mono" id="lgGo" style="width:100%;margin-top:4px">MASUK</button>
 <div class="note mono" style="border:none;margin-top:12px;padding:0">powered by <b>A'M PROJECT</b></div></div>`}
 function bindLogin(){
-  const go=async()=>{const em=document.getElementById('lgId').value.trim(),pw=document.getElementById('lgPw').value;
-    if(!em||!pw){document.getElementById('lgWarn').textContent='email dan sandi wajib.';return}
-    document.getElementById('lgWarn').textContent='memeriksa...';
-    try{
-      const d=await call('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw},noauth:true});
-      sess={at:d.access_token,rt:d.refresh_token};localStorage.setItem(SS,JSON.stringify(sess));
-      await loadProf();tab=isAdmin()?'dash':'absen';render();
-    }catch(e){document.getElementById('lgWarn').textContent=e.message}
+  const go=async()=>{
+    const em=document.getElementById('lgId').value.trim(),pw=document.getElementById('lgPw').value;
+    const w=document.getElementById('lgWarn');
+    if(!em||!pw){w.textContent='email dan sandi wajib.';return}
+    w.textContent='memeriksa...';
+    const u=D.emp.find(x=>(x.email||'').toLowerCase()===em.toLowerCase());
+    if(!u){w.textContent='email tidak terdaftar.';return}
+    if(u.pw!==await hash(pw)){w.textContent='sandi salah.';return}
+    sess={uid:u.id};localStorage.setItem(SSK,JSON.stringify(sess));
+    tab=u.role==='leader'?'dash':'absen';render();
   };
   document.getElementById('lgGo').onclick=go;
   document.getElementById('lgPw').onkeydown=e=>{if(e.key==='Enter')go()};
@@ -127,7 +237,7 @@ function viewDash(){
   const on=D.emp.filter(e=>online(e.id)),log=logToday();let detail='';
   if(focus==='online')detail=`<div class="panel"><h3 class="mono">ONLINE · ${on.length}</h3>${on.map(e=>`<div class="item"><div class="txt">${esc(e.full_name)}</div></div>`).join('')||'<div class="empty">tidak ada</div>'}</div>`;
   else if(focus==='absen')detail=`<div class="panel"><h3 class="mono">ABSEN HARI INI · ${log.length}</h3>${log.map(l=>`<div class="item"><div><div class="txt">${esc(l.name)}</div><div class="sub mono">masuk ${l.in||'—'} · keluar ${l.out||'—'}</div></div></div>`).join('')||'<div class="empty">belum ada</div>'}</div>`;
-  else if(focus==='aktif')detail=`<div class="panel"><h3 class="mono">TUGAS AKTIF · ${open.length}</h3>${open.map(x=>`<div class="item"><div class="txt">${esc(x.title)}</div><div class="sub mono">${esc((x.who||{}).full_name||'—')}</div></div>`).join('')||'<div class="empty">kosong</div>'}</div>`;
+  else if(focus==='aktif')detail=`<div class="panel"><h3 class="mono">TUGAS AKTIF · ${open.length}</h3>${open.map(x=>`<div class="item"><div class="txt">${esc(x.title)}</div><div class="sub mono">${esc((empOf(x.assignee)||{}).full_name||'—')}</div></div>`).join('')||'<div class="empty">kosong</div>'}</div>`;
   else if(focus==='selesai')detail=`<div class="panel"><h3 class="mono">SELESAI · ${done.length}</h3>${done.map(x=>`<div class="item"><div class="txt">${esc(x.title)}</div></div>`).join('')||'<div class="empty">kosong</div>'}</div>`;
   return `<div class="grid-stats">
   <button class="stat s1 ${focus==='aktif'?'on':''}" data-focus="aktif"><b>${open.length}</b><span>TUGAS AKTIF</span></button>
@@ -135,14 +245,14 @@ function viewDash(){
   <button class="stat s3 ${focus==='online'?'on':''}" data-focus="online"><b>${on.length}</b><span>ONLINE</span></button>
   <button class="stat s4 ${focus==='absen'?'on':''}" data-focus="absen"><b>${log.length}</b><span>ABSEN HARI INI</span></button></div>${detail}
   ${D.req.length?`<div class="panel"><h3 class="mono">PERMINTAAN TUKAR</h3>${D.req.map(r=>{const e=empOf(r.employee);const s=D.shift.find(x=>x.id===r.shift_id);const d=s?SHIFTS.find(x=>x.id===s.shift):null;
-  return `<div class="item"><div><div class="txt">${esc((e||{}).full_name||'—')} · ${d?d.label:'—'}</div><div class="sub mono">${fmt(r.req_date)}</div></div><div class="row"><button class="ghost" data-approve="${r.id}">tangani</button><button class="x" data-rejreq="${r.id}">×</button></div></div>`}).join('')}</div>`:''}
+  return `<div class="item"><div><div class="txt">${esc((e||{}).full_name||'—')} · ${d?d.label:'—'}</div><div class="sub mono">${fmt(r.req_date)}${r.note?' · '+esc(r.note):''}</div></div><div class="row"><button class="ghost" data-approve="${r.id}">tangani</button><button class="x" data-rejreq="${r.id}">×</button></div></div>`}).join('')}</div>`:''}
   <div class="panel"><h3 class="mono">PENGUMUMAN</h3>${D.ann.slice(0,3).map(a=>`<div class="item"><div><div class="txt">${esc(a.title)}</div><div class="sub">${esc(a.body)}</div></div></div>`).join('')||'<div class="empty">kosong</div>'}</div>`;
 }
 function viewTask(){
   const col=(st,cls,lbl)=>`<div class="col ${cls}"><div class="lbl mono"><span>${lbl}</span><span>${D.task.filter(t=>t.status===st).length}</span></div>
   ${D.task.filter(t=>t.status===st).map(t=>`<div class="task p-${t.priority}"><div class="t">${esc(t.title)}</div>
-  <div class="meta"><span class="who">${esc((t.who||{}).full_name||'—')}</span><span class="chip ${t.priority}">${t.priority}</span></div>
-  <div class="meta" style="margin-top:6px"><button class="ghost" data-adv="${t.id}">${st==='selesai'?'ulang':'maju'}</button><button class="x" data-deltask="${t.id}">hapus</button></div></div>`).join('')||'<div class="empty">—</div>'}</div>`;
+  <div class="meta"><span class="who">${esc((empOf(t.assignee)||{}).full_name||'—')}</span><span class="chip ${t.priority}">${t.priority}</span></div>
+  <div class="meta" style="margin-top:6px"><button class="ghost" data-adv="${t.id}">${t.status==='selesai'?'ulang':'maju'}</button><button class="x" data-deltask="${t.id}">hapus</button></div></div>`).join('')||'<div class="empty">—</div>'}</div>`;
   return `<div class="panel"><h3 class="mono">TUGAS BARU</h3><div class="row" style="margin-bottom:7px"><input id="tTitle" placeholder="judul"></div>
   <div class="row"><select id="tWho">${D.emp.map(e=>`<option value="${e.id}">${esc(e.full_name)}</option>`).join('')}</select>
   <select id="tPri"><option value="rendah">rendah</option><option value="sedang" selected>sedang</option><option value="tinggi">tinggi</option></select>
@@ -182,23 +292,28 @@ function viewTeam(){return `<div class="panel"><h3 class="mono">TAMBAH KARYAWAN<
 <div class="row" style="margin-bottom:7px"><input id="eMail" type="email" placeholder="email login"><input id="ePass" placeholder="sandi awal"></div>
 <div class="row" style="justify-content:flex-end"><button class="btn" data-addemp>tambah</button></div><div class="warn mono" id="eWarn"></div></div>
 <div class="panel"><h3 class="mono">DIREKTORI · ${D.emp.length}</h3>${D.emp.map(e=>`<div class="emp ${online(e.id)?'on':''}"><div class="row" style="gap:9px"><div class="av mono">${initials(e.full_name)}</div>
-<div><div class="nm">${esc(e.full_name)}</div><div class="rl mono">${esc(e.job||'—')} · ${e.role}</div></div></div>
-<div class="row"><span class="st mono">${online(e.id)?'online':'offline'}</span><button class="x" data-delemp="${e.id}">×</button></div></div>`).join('')}</div>`}
+<div><div class="nm">${esc(e.full_name)}</div><div class="rl mono">${esc(e.job||'—')} · ${esc(e.role)}</div></div></div>
+<div class="row"><span class="st mono">${online(e.id)?'online':'offline'}</span>${e.id!==myId()?`<button class="x" data-delemp="${e.id}">×</button>`:''}</div></div>`).join('')}</div>`}
 function viewAtt(){const log=logToday();
   return `<div class="panel"><h3 class="mono">CATAT MANUAL</h3>${D.emp.map(e=>`<div class="emp"><div class="row" style="gap:9px"><div class="av mono">${initials(e.full_name)}</div>
   <div><div class="nm">${esc(e.full_name)}</div></div></div><div class="row"><button class="ghost" data-in="${e.id}">masuk</button><button class="ghost" data-out="${e.id}">keluar</button></div></div>`).join('')}</div>
   <div class="panel"><h3 class="mono">LOG HARI INI</h3>${log.map(l=>`<div class="item"><div><div class="txt">${esc(l.name)}</div><div class="sub mono">masuk ${l.in||'—'} · keluar ${l.out||'—'}</div></div></div>`).join('')||'<div class="empty">belum ada</div>'}</div>`}
-function viewChat(){return `<div class="panel"><h3 class="mono">CHAT TIM</h3><div class="msgs">${D.chat.map(m=>`<div class="msg ${m.sender===myId()?'me':''}"><span class="mn mono">${esc((m.who||{}).full_name||'—')} · ${hhmm(m.created_at)}</span>${esc(m.body)}</div>`).join('')||'<div class="empty">belum ada pesan</div>'}</div>
-<div class="row"><input id="chatIn" placeholder="tulis pesan..."><button class="btn" data-send>kirim</button></div></div>`}
-function viewAkun(){return `<div class="panel"><h3 class="mono">AKUN SAYA</h3><div class="mono" style="font-size:11px;color:var(--mut);margin-bottom:10px">${esc(prof.full_name)}</div>
-<div><span class="lbl-sm mono">SANDI BARU</span><input type="password" id="acNew"></div><div class="warn mono" id="acWarn"></div><button class="btn" data-saveac>simpan sandi</button></div>`}
+function viewChat(){return `<div class="panel"><h3 class="mono">CHAT TIM</h3><div class="msgs">${D.chat.slice(-150).map(m=>`<div class="msg ${m.sender===myId()?'me':''}"><span class="mn mono">${esc((empOf(m.sender)||{}).full_name||'—')} · ${hhmm(m.created_at)}</span>${esc(m.body)}</div>`).join('')||'<div class="empty">belum ada pesan</div>'}</div>
+<div class="row"><input id="chatIn" placeholder="tulis pesan..." value="${esc(chatDraft)}"><button class="btn" data-send>kirim</button></div></div>`}
+function viewAkun(){return `<div class="panel"><h3 class="mono">AKUN SAYA</h3><div class="mono" style="font-size:11px;color:var(--mut);margin-bottom:10px">${esc(prof.full_name)} · ${esc(prof.role)}</div>
+<div><span class="lbl-sm mono">SANDI BARU</span><input type="password" id="acNew"></div><div class="warn mono" id="acWarn"></div><button class="btn" data-saveac>simpan sandi</button></div>
+<div class="panel"><h3 class="mono">CADANGAN DATA</h3>
+<div class="row"><button class="ghost" data-export>unduh .json</button><button class="ghost" data-import>impor .json</button>
+<input type="file" id="impFile" accept="application/json" style="display:none"></div>
+<div class="note mono" style="border:none;text-align:left;padding:0;margin-top:9px">data hanya tersimpan di browser ini.</div>
+${isAdmin()?'<button class="ghost" data-reset style="margin-top:9px">hapus semua data</button>':''}</div>`}
 function viewEmpAbsen(){const log=logToday().filter(l=>l.id===myId());const t=todayISO();
   const mine=D.shift.filter(s=>s.employee===myId()&&s.start_date<=t&&s.end_date>=t);
   return `<div class="panel"><h3 class="mono">ABSEN HARI INI</h3><div class="big"><button class="b1 mono" data-clock-in2>MASUK</button><button class="b2 mono" data-clock-out2>KELUAR</button></div>
   <div class="mono" style="font-size:10.5px;color:var(--mut);margin-top:9px">${log.length?log.map(l=>`masuk ${l.in||'—'} · keluar ${l.out||'—'}`).join(' | '):'belum ada catatan hari ini'}</div></div>
-  <div class="panel"><h3 class="mono">SHIFT SAYA HARI INI</h3>${mine.map(s=>{const d=SHIFTS.find(x=>x.id===s.shift);return `<div class="item"><div class="txt">${d.label}</div><div class="sub mono">${d.from}–${d.to}</div></div>`}).join('')||'<div class="empty">tidak ada shift hari ini</div>'}</div>`}
+  <div class="panel"><h3 class="mono">SHIFT SAYA HARI INI</h3>${mine.map(s=>{const d=SHIFTS.find(x=>x.id===s.shift);return `<div class="item"><div class="txt">${d?d.label:'—'}</div><div class="sub mono">${d?d.from+'–'+d.to:''}</div></div>`}).join('')||'<div class="empty">tidak ada shift hari ini</div>'}</div>`}
 function viewEmpJadwal(){const mine=D.shift.filter(s=>s.employee===myId()).sort((a,b)=>a.start_date.localeCompare(b.start_date));
-  return `<div class="panel"><h3 class="mono">JADWAL SAYA</h3>${mine.map(s=>{const d=SHIFTS.find(x=>x.id===s.shift);const req=D.req.find(r=>r.shift_id===s.id);
+  return `<div class="panel"><h3 class="mono">JADWAL SAYA</h3>${mine.map(s=>{const d=SHIFTS.find(x=>x.id===s.shift)||{label:'—',from:'',to:''};const req=D.req.find(r=>r.shift_id===s.id);
   return `<div class="item"><div><div class="txt">${d.label} · ${d.from}–${d.to}</div><div class="sub mono">${fmt(s.start_date)} → ${fmt(s.end_date)}</div>${req?`<div class="sub mono" style="color:var(--vio)">menunggu ${fmt(req.req_date)}</div>`:''}</div>
   <div class="row">${s.is_swap?'<span class="swaptag mono">TUKAR</span>':''}<button class="ghost" data-mintatukar="${s.id}">minta tukar</button></div></div>${swapOpen===s.id?mintaPanel(s):''}`}).join('')||'<div class="empty">belum ada jadwal</div>'}</div>`}
 function mintaPanel(s){return `<div class="swapper"><div class="mono" style="font-size:10px;color:var(--vio);margin-bottom:7px">MINTA TUKAR</div>
@@ -206,85 +321,116 @@ function mintaPanel(s){return `<div class="swapper"><div class="mono" style="fon
 <div style="margin-top:6px"><span class="lbl-sm mono">ALASAN</span><input id="rN"></div>
 <div class="row" style="margin-top:7px"><button class="ghost" data-kirimreq="${s.id}">kirim</button><button class="x" data-closeswap>×</button></div><div class="warn mono" id="rWarn"></div></div>`}
 function viewEmpTask(){const mine=D.task.filter(t=>t.assignee===myId());
-  const grp=(st,lbl)=>`<div class="col ${st==='todo'?'c1':st==='proses'?'c2':'c3'}"><div class="lbl mono"><span>${lbl}</span></div>
+  const grp=(st,cls,lbl)=>`<div class="col ${cls}"><div class="lbl mono"><span>${lbl}</span></div>
   ${mine.filter(t=>t.status===st).map(t=>`<div class="task p-${t.priority}"><div class="t">${esc(t.title)}</div><div class="meta"><span class="chip ${t.priority}">${t.priority}</span>${t.status!=='selesai'?`<button class="ghost" data-adv="${t.id}">maju</button>`:''}</div></div>`).join('')||'<div class="empty">—</div>'}</div>`;
-  return `<div class="panel"><h3 class="mono">TUGAS SAYA</h3><div class="kanban">${grp('todo','antrian')}${grp('proses','dikerjakan')}${grp('selesai','selesai')}</div></div>`}
+  return `<div class="panel"><h3 class="mono">TUGAS SAYA</h3><div class="kanban">${grp('todo','c1','antrian')}${grp('proses','c2','dikerjakan')}${grp('selesai','c3','selesai')}</div></div>`}
 function viewEmpAnn(){return `<div class="panel"><h3 class="mono">PENGUMUMAN</h3>${D.ann.map(a=>`<div class="item"><div><div class="txt">${a.pinned?'▮ ':''}${esc(a.title)}</div><div class="sub">${esc(a.body)}</div></div></div>`).join('')||'<div class="empty">belum ada</div>'}</div>`}
-async function record(id,kind){if(!id)return;try{await db.post('attendance',{employee:id,kind})}catch(e){err=e.message}await render()}
 function bind(){
   const v=document.getElementById('view');
-  const go=fn=>async ev=>{try{await fn(ev)}catch(e){err=e.message}await render()};
+  const go=fn=>async ev=>{try{await fn(ev)}catch(e){err=e.message}render()};
   v.querySelectorAll('[data-clock-in2]').forEach(b=>b.onclick=()=>record(myId(),'masuk'));
   v.querySelectorAll('[data-clock-out2]').forEach(b=>b.onclick=()=>record(myId(),'keluar'));
   v.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{focus=focus===b.dataset.focus?null:b.dataset.focus;render()});
-  v.querySelectorAll('[data-addtask]').forEach(b=>b.onclick=go(async()=>{const t=document.getElementById('tTitle').value.trim();if(!t)return;
-    await db.post('tasks',{title:t,assignee:document.getElementById('tWho').value,priority:document.getElementById('tPri').value})}));
-  v.querySelectorAll('[data-adv]').forEach(b=>b.onclick=go(async()=>{const t=D.task.find(x=>x.id===b.dataset.adv);if(!t)return;
-    const nx=t.status==='todo'?'proses':t.status==='proses'?'selesai':'todo';await db.patch('tasks',t.id,{status:nx})}));
-  v.querySelectorAll('[data-deltask]').forEach(b=>b.onclick=go(async()=>{await db.del('tasks',b.dataset.deltask)}));
-  v.querySelectorAll('[data-addann]').forEach(b=>b.onclick=go(async()=>{const t=document.getElementById('aTitle').value.trim();if(!t)return;
-    await db.post('announcements',{title:t,body:document.getElementById('aBody').value.trim()})}));
-  v.querySelectorAll('[data-pin]').forEach(b=>b.onclick=go(async()=>{const a=D.ann.find(x=>x.id===b.dataset.pin);if(!a)return;
-    await db.patch('announcements',a.id,{pinned:!a.pinned})}));
-  v.querySelectorAll('[data-delann]').forEach(b=>b.onclick=go(async()=>{await db.del('announcements',b.dataset.delann)}));
+  v.querySelectorAll('[data-addtask]').forEach(b=>b.onclick=go(()=>{const t=document.getElementById('tTitle').value.trim();if(!t)return;
+    D.task.unshift({id:uid(),title:t,assignee:document.getElementById('tWho').value||null,priority:document.getElementById('tPri').value,status:'todo',created_at:new Date().toISOString()});save()}));
+  v.querySelectorAll('[data-adv]').forEach(b=>b.onclick=go(()=>{const t=D.task.find(x=>x.id===b.dataset.adv);if(!t)return;
+    t.status=t.status==='todo'?'proses':t.status==='proses'?'selesai':'todo';save()}));
+  v.querySelectorAll('[data-deltask]').forEach(b=>b.onclick=go(()=>{D.task=D.task.filter(x=>x.id!==b.dataset.deltask);save()}));
+  v.querySelectorAll('[data-addann]').forEach(b=>b.onclick=go(()=>{const t=document.getElementById('aTitle').value.trim();if(!t)return;
+    D.ann.unshift({id:uid(),title:t,body:document.getElementById('aBody').value.trim(),pinned:false,created_at:new Date().toISOString()});save()}));
+  v.querySelectorAll('[data-pin]').forEach(b=>b.onclick=go(()=>{const a=D.ann.find(x=>x.id===b.dataset.pin);if(!a)return;a.pinned=!a.pinned;save()}));
+  v.querySelectorAll('[data-delann]').forEach(b=>b.onclick=go(()=>{D.ann=D.ann.filter(x=>x.id!==b.dataset.delann);save()}));
   v.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const o=+b.dataset.per;pStart=iso(monday(o));pEnd=iso(monday(o).getTime()+6*86400000);render()});
-  v.querySelectorAll('[data-addshift]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('sWarn');
+  v.querySelectorAll('[data-addshift]').forEach(b=>b.onclick=go(()=>{const w=document.getElementById('sWarn');
     const who=document.getElementById('sWho').value,blk=document.getElementById('sBlk').value;
     const d1=document.getElementById('sD1').value,d2=document.getElementById('sD2').value;
-    if(!who){w.textContent='belum ada karyawan.';return}if(!d1||!d2){w.textContent='tanggal wajib.';return}
+    if(!who){w.textContent='belum ada karyawan.';return}
+    if(!d1||!d2){w.textContent='tanggal wajib.';return}
     if(d2<d1){w.textContent='tanggal terbalik.';return}
     if(D.shift.some(s=>s.employee===who&&s.shift===blk&&!(d2<s.start_date||d1>s.end_date))){w.textContent='bentrok dengan jadwal yang ada.';return}
-    await db.post('shifts',{employee:who,shift:blk,start_date:d1,end_date:d2})}));
-  v.querySelectorAll('[data-delshift]').forEach(b=>b.onclick=go(async()=>{await db.del('shifts',b.dataset.delshift)}));
+    D.shift.push({id:uid(),employee:who,shift:blk,start_date:d1,end_date:d2,is_swap:false});save()}));
+  v.querySelectorAll('[data-delshift]').forEach(b=>b.onclick=go(()=>{D.shift=D.shift.filter(x=>x.id!==b.dataset.delshift);save()}));
   v.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{swapOpen=swapOpen===b.dataset.swap?null:b.dataset.swap;render()});
   v.querySelectorAll('[data-mintatukar]').forEach(b=>b.onclick=()=>{swapOpen=swapOpen===b.dataset.mintatukar?null:b.dataset.mintatukar;render()});
   v.querySelectorAll('[data-closeswap]').forEach(b=>b.onclick=()=>{swapOpen=null;render()});
-  v.querySelectorAll('[data-doswap]').forEach(b=>b.onclick=go(async()=>{const [sid,mode]=b.dataset.doswap.split('|');const w=document.getElementById('wWarn');
-    const s=D.shift.find(x=>x.id===sid);if(!s){w.textContent='hilang.';return}
+  v.querySelectorAll('[data-doswap]').forEach(b=>b.onclick=go(()=>{const [sid,mode]=b.dataset.doswap.split('|');const w=document.getElementById('wWarn');
+    const s=D.shift.find(x=>x.id===sid);if(!s){w.textContent='shift hilang.';return}
     const target=document.getElementById('wWho').value,d1=document.getElementById('wD1').value,d2=document.getElementById('wD2').value;
-    if(!target){w.textContent='belum ada orang lain.';return}if(!d1||!d2){w.textContent='tanggal wajib.';return}
-    if(d2<d1){w.textContent='tanggal terbalik.';return}if(d1<s.start_date||d2>s.end_date){w.textContent='di luar rentang.';return}
+    if(!target){w.textContent='belum ada orang lain.';return}
+    if(!d1||!d2){w.textContent='tanggal wajib.';return}
+    if(d2<d1){w.textContent='tanggal terbalik.';return}
+    if(d1<s.start_date||d2>s.end_date){w.textContent='di luar rentang.';return}
     const tgt=D.shift.find(x=>x.employee===target&&x.shift===s.shift&&x.start_date<=d1&&x.end_date>=d2);
     if(mode==='tukar'&&!tgt){w.textContent='orang itu tidak punya blok sama di tanggal itu.';return}
-    const ins=[];
-    if(s.start_date<d1)ins.push({employee:s.employee,shift:s.shift,start_date:s.start_date,end_date:shiftDay(d1,-1),is_swap:s.is_swap});
-    if(d2<s.end_date)ins.push({employee:s.employee,shift:s.shift,start_date:shiftDay(d2,1),end_date:s.end_date,is_swap:s.is_swap});
-    ins.push({employee:target,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
-    await db.del('shifts',s.id);
-    if(mode==='tukar'&&tgt){if(tgt.start_date<d1)ins.push({employee:target,shift:s.shift,start_date:tgt.start_date,end_date:shiftDay(d1,-1),is_swap:tgt.is_swap});
-      if(d2<tgt.end_date)ins.push({employee:target,shift:s.shift,start_date:shiftDay(d2,1),end_date:tgt.end_date,is_swap:tgt.is_swap});
-      ins.push({employee:s.employee,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
-      await db.del('shifts',tgt.id)}
-    await db.post('shifts',ins);swapOpen=null}));
-  v.querySelectorAll('[data-kirimreq]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('rWarn');const s=D.shift.find(x=>x.id===b.dataset.kirimreq);if(!s)return;
+    const add=[];
+    if(s.start_date<d1)add.push({id:uid(),employee:s.employee,shift:s.shift,start_date:s.start_date,end_date:shiftDay(d1,-1),is_swap:s.is_swap});
+    if(d2<s.end_date)add.push({id:uid(),employee:s.employee,shift:s.shift,start_date:shiftDay(d2,1),end_date:s.end_date,is_swap:s.is_swap});
+    add.push({id:uid(),employee:target,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
+    if(mode==='tukar'&&tgt){
+      if(tgt.start_date<d1)add.push({id:uid(),employee:target,shift:s.shift,start_date:tgt.start_date,end_date:shiftDay(d1,-1),is_swap:tgt.is_swap});
+      if(d2<tgt.end_date)add.push({id:uid(),employee:target,shift:s.shift,start_date:shiftDay(d2,1),end_date:tgt.end_date,is_swap:tgt.is_swap});
+      add.push({id:uid(),employee:s.employee,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
+      D.shift=D.shift.filter(x=>x.id!==tgt.id)}
+    D.shift=D.shift.filter(x=>x.id!==s.id);
+    D.shift=D.shift.concat(add);swapOpen=null;save()}));
+  v.querySelectorAll('[data-kirimreq]').forEach(b=>b.onclick=go(()=>{const w=document.getElementById('rWarn');const s=D.shift.find(x=>x.id===b.dataset.kirimreq);if(!s)return;
     const d=document.getElementById('rD').value;if(!d){w.textContent='pilih tanggal.';return}
-    await db.post('swap_requests',{employee:myId(),shift_id:s.id,req_date:d,note:document.getElementById('rN').value.trim()});swapOpen=null}));
-  v.querySelectorAll('[data-approve]').forEach(b=>b.onclick=go(async()=>{const r=D.req.find(x=>x.id===b.dataset.approve);if(!r)return;
-    await db.del('swap_requests',r.id);tab='shift';swapOpen=r.shift_id}));
-  v.querySelectorAll('[data-rejreq]').forEach(b=>b.onclick=go(async()=>{await db.del('swap_requests',b.dataset.rejreq)}));
+    D.req.unshift({id:uid(),employee:myId(),shift_id:s.id,req_date:d,note:document.getElementById('rN').value.trim(),created_at:new Date().toISOString()});swapOpen=null;save()}));
+  v.querySelectorAll('[data-approve]').forEach(b=>b.onclick=go(()=>{const r=D.req.find(x=>x.id===b.dataset.approve);if(!r)return;
+    D.req=D.req.filter(x=>x.id!==r.id);tab='shift';swapOpen=r.shift_id;save()}));
+  v.querySelectorAll('[data-rejreq]').forEach(b=>b.onclick=go(()=>{D.req=D.req.filter(x=>x.id!==b.dataset.rejreq);save()}));
   v.querySelectorAll('[data-addemp]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('eWarn');
     const n=document.getElementById('eName').value.trim(),j=document.getElementById('eRole').value.trim();
     const em=document.getElementById('eMail').value.trim(),pw=document.getElementById('ePass').value;
-    if(!n){w.textContent='nama wajib.';return}if(!em){w.textContent='email wajib.';return}
+    if(!n){w.textContent='nama wajib.';return}
+    if(!/^\S+@\S+\.\S+$/.test(em)){w.textContent='email tidak sah.';return}
+    if(D.emp.some(e=>(e.email||'').toLowerCase()===em.toLowerCase())){w.textContent='email sudah dipakai.';return}
     if(pw.length<6){w.textContent='sandi minimal 6.';return}
-    w.textContent='membuat akun...';
-    await call('/auth/v1/signup',{method:'POST',body:{email:em,password:pw,data:{full_name:n,job:j}},prefer:'return=representation'});
-    await new Promise(r=>setTimeout(r,600))}));
-  v.querySelectorAll('[data-delemp]').forEach(b=>b.onclick=go(async()=>{await db.del('profiles',b.dataset.delemp)}));
+    D.emp.push({id:uid(),email:em,pw:await hash(pw),full_name:n,job:j,role:'karyawan',created_at:new Date().toISOString()});save()}));
+  v.querySelectorAll('[data-delemp]').forEach(b=>b.onclick=go(()=>{const id=b.dataset.delemp;if(id===myId())return;
+    D.emp=D.emp.filter(e=>e.id!==id);D.task.forEach(t=>{if(t.assignee===id)t.assignee=null});
+    D.shift=D.shift.filter(s=>s.employee!==id);D.att=D.att.filter(a=>a.employee!==id);D.req=D.req.filter(r=>r.employee!==id);save()}));
   v.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>record(b.dataset.in,'masuk'));
   v.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>record(b.dataset.out,'keluar'));
   v.querySelectorAll('[data-saveac]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('acWarn');const np=document.getElementById('acNew').value;
     if(np.length<6){w.textContent='minimal 6 karakter.';return}
-    await call('/auth/v1/user',{method:'PUT',body:{password:np}});w.textContent='sandi tersimpan.'}));
+    prof.pw=await hash(np);save();w.textContent='sandi tersimpan.'}));
+  v.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{
+    const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hubtim-'+todayISO()+'.json';a.click()});
+  v.querySelectorAll('[data-import]').forEach(b=>b.onclick=()=>document.getElementById('impFile').click());
+  const imp=document.getElementById('impFile');
+  if(imp)imp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.emp))throw new Error('format tidak dikenal');
+      ['emp','task','ann','shift','att','chat','req'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+      D=o;save();render()}catch(x){alert('gagal impor: '+x.message)}};r.readAsText(f)};
+  v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{if(!confirm('hapus semua data di browser ini?'))return;
+    localStorage.removeItem(DBK);localStorage.removeItem(SSK);sess=null;prof=null;boot()});
   const ci=document.getElementById('chatIn');
-  const send=go(async()=>{const t=ci.value.trim();if(!t)return;await db.post('messages',{sender:myId(),body:t})});
-  if(ci)ci.onkeydown=e=>{if(e.key==='Enter')send()};
-  v.querySelectorAll('[data-send]').forEach(b=>b.onclick=send);
+  if(ci){
+    ci.value=chatDraft;
+    ci.oninput=()=>{chatDraft=ci.value};
+    ci.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kirim()}};
+  }
+  const kirim=()=>go(()=>{const t=ci.value.trim();if(!t)return;
+    D.chat.push({id:uid(),sender:myId(),body:t,created_at:new Date().toISOString()});chatDraft='';save()})();
+  v.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>kirim());
+}
+async function seed(){
+  if(D.emp.length)return;
+  D.emp.push({id:uid(),email:'leader@am.local',pw:await hash('leader123'),full_name:'Leader A\'M',job:'Leader',role:'leader',created_at:new Date().toISOString()});
+  save();
 }
 async function boot(){
-  try{sess=JSON.parse(localStorage.getItem(SS)||'null')}catch(e){sess=null}
-  if(sess&&sess.at){try{await loadProf();tab=isAdmin()?'dash':'absen'}catch(e){sess=null;localStorage.removeItem(SS)}}
+  loadDB();
+  try{sess=JSON.parse(localStorage.getItem(SSK)||'null')}catch(e){sess=null}
+  if(sess&&!D.emp.some(e=>e.id===sess.uid)){sess=null;localStorage.removeItem(SSK)}
+  await seed();
+  prof=sess?D.emp.find(e=>e.id===sess.uid)||null:null;
+  if(prof)tab=prof.role==='leader'?'dash':'absen';
   render();
 }
 boot();
 </script>
+</body>
+</html>
