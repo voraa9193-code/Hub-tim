@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A'm Stream — Hub Tim</title>
+<style>
+  :root{--blue:#1e90ff;--cyan:#22d3ee;--lime:#9ee62a;--pink:#f472b6;--vio:#a78bfa;
+    --bg:#04080f;--fg:#dce9f7;--mut:#7e93ab;--card:#0a1421;--inp:#081120;--bd:#173355}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:14px;
+    background-image:radial-gradient(700px 320px at 50% -120px,rgba(30,144,255,.30),transparent 70%);background-repeat:no-repeat}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  .mono{font-family:ui-monospace,Menlo,monospace}
+  header.hud{border-bottom:1px solid var(--bd);padding-bottom:10px;margin-bottom:12px}
+  .hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .play{width:0;height:0;border-left:12px solid var(--lime);border-top:7px solid transparent;border-bottom:7px solid transparent;
+    filter:drop-shadow(0 0 8px rgba(158,230,42,.85))}
+  .bm{font-size:19px;font-weight:800;letter-spacing:.14em;font-style:italic;
+    background:linear-gradient(180deg,#ffffff,#9fd4ff 55%,#1e90ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bm b{font-weight:800}
+  .brand small{flex-basis:100%;font-size:9px;letter-spacing:.3em;color:var(--mut);font-weight:400;margin-top:2px;font-style:italic}
+  .hud-meta{font-size:10px;color:var(--mut);text-align:right;line-height:1.6}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-right:5px;
+    box-shadow:0 0 8px var(--lime);animation:p 1.9s infinite}
+  @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+  .bar{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--bd);
+    border-radius:9px;padding:6px 7px;box-shadow:0 0 20px -10px var(--blue)}
+  .bar select{max-width:150px;padding:6px 8px;font-size:12px}
+  .bar .tag{font-size:9px;letter-spacing:.14em;color:var(--mut)}
+  .btn-in{background:linear-gradient(180deg,#b6f24a,#84c81a);color:#12240a;border:none;border-radius:6px;
+    padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 0 14px -4px var(--lime)}
+  .btn-out{background:linear-gradient(180deg,#fb8fc9,#e0479b);color:#2a0716;border:none;border-radius:6px;
+    padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 0 14px -4px var(--pink)}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+  nav.tabs button{background:transparent;border:1px solid var(--bd);color:var(--mut);padding:6px 10px;
+    border-radius:6px;font-size:10.5px;cursor:pointer;transition:.15s}
+  nav.tabs button:hover{color:var(--fg)}
+  nav.tabs button.active{border-color:var(--blue);color:#9fd4ff;box-shadow:0 0 16px -6px var(--blue)}
+  .panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+  .panel h3{margin:0 0 10px;font-size:10.5px;letter-spacing:.18em;color:var(--mut);font-weight:600}
+  .grid-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:11px 12px;cursor:pointer;text-align:left;color:var(--fg)}
+  .stat b{display:block;font-size:24px;font-weight:700}
+  .stat span{font-size:9.5px;letter-spacing:.1em;color:var(--mut)}
+  .stat.s1 b{color:var(--cyan)}.stat.s2 b{color:var(--lime)}.stat.s3 b{color:var(--blue)}.stat.s4 b{color:var(--pink)}
+  .stat.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset,0 0 18px -8px var(--blue)}
+  input,select{background:var(--inp);border:1px solid var(--bd);color:var(--fg);border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;width:100%}
+  input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(30,144,255,.22)}
+  .row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}
+  .lbl-sm{font-size:9.5px;letter-spacing:.12em;color:var(--mut);display:block;margin-bottom:4px}
+  button.btn{background:linear-gradient(180deg,#4aa8ff,#1e78e0);color:#fff;border:none;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 0 18px -8px var(--blue)}
+  button.ghost{background:transparent;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer}
+  button.ghost:hover{color:var(--fg);border-color:var(--blue)}
+  button.x{background:transparent;border:none;color:var(--mut);cursor:pointer;font-size:13px}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .big button{padding:24px 12px;border:none;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:.1em;cursor:pointer}
+  .big .b1{background:linear-gradient(180deg,#b6f24a,#84c81a);color:#12240a;box-shadow:0 0 26px -8px var(--lime)}
+  .big .b2{background:linear-gradient(180deg,#fb8fc9,#e0479b);color:#2a0716;box-shadow:0 0 26px -8px var(--pink)}
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .col{border-top:2px solid var(--bd);padding-top:8px;min-height:60px}
+  .col.c1{border-top-color:#f59e0b}.col.c2{border-top-color:var(--cyan)}.col.c3{border-top-color:var(--lime)}
+  .col>.lbl{font-size:10px;color:var(--mut);margin-bottom:8px;display:flex;justify-content:space-between}
+  .task{background:#0c1726;border:1px solid var(--bd);border-left:2px solid var(--bd);border-radius:8px;padding:9px;margin-bottom:7px}
+  .task.p-tinggi{border-left-color:var(--pink)}.task.p-sedang{border-left-color:#f59e0b}.task.p-rendah{border-left-color:var(--lime)}
+  .task .t{font-size:12.5px;margin-bottom:6px;line-height:1.4}
+  .task .meta{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .chip{font-size:9.5px;padding:2px 6px;border-radius:4px;border:1px solid currentColor}
+  .chip.tinggi{color:var(--pink)}.chip.sedang{color:#f59e0b}.chip.rendah{color:var(--lime)}
+  .who{font-size:10px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--bd)}
+  .item:last-child{border-bottom:none}
+  .item .txt{font-size:12.5px;line-height:1.5}
+  .item .sub{font-size:10px;color:var(--mut);margin-top:3px}
+  .empty{font-size:11.5px;color:var(--mut);padding:8px 0}
+  .emp{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--bd)}
+  .av{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:700;
+    border:1px solid var(--bd);color:var(--mut);flex:0 0 auto}
+  .emp.on .av{color:var(--lime);border-color:var(--lime);box-shadow:0 0 12px -4px var(--lime)}
+  .emp .nm{font-size:12.5px}.emp .rl{font-size:10px;color:var(--mut)}
+  .emp .st{font-size:9.5px;color:var(--mut)}.emp.on .st{color:var(--lime)}
+  .blk{border:1px solid var(--bd);border-left:3px solid var(--bd);border-radius:9px;padding:10px;margin-bottom:9px;background:#08111d}
+  .blk.pagi{border-left-color:#f59e0b}.blk.siang{border-left-color:var(--cyan)}.blk.sore{border-left-color:var(--vio)}.blk.malam{border-left-color:var(--pink)}
+  .blk .hd{display:flex;justify-content:space-between;margin-bottom:7px}
+  .blk .nm{font-size:11.5px;letter-spacing:.16em;font-weight:700}
+  .blk .hr{font-size:10px;color:var(--mut)}
+  .slot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--bd);font-size:12px}
+  .slot .rg{font-size:10px;color:var(--mut)}
+  .slot .dur{font-size:9.5px;color:var(--mut);border:1px solid var(--bd);border-radius:4px;padding:1px 5px}
+  .slot.dead{opacity:.45}
+  .nowtag{font-size:9px;color:var(--lime);border:1px solid var(--lime);border-radius:4px;padding:1px 5px}
+  .swaptag{font-size:9px;color:var(--vio);border:1px solid var(--vio);border-radius:4px;padding:1px 5px}
+  .swapper{background:#0d1a2b;border:1px solid var(--vio);border-radius:8px;padding:9px;margin:6px 0}
+  .msgs{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+  .msg{max-width:78%;padding:7px 10px;border-radius:9px;font-size:12.5px;background:#0d1a2b;border:1px solid var(--bd);line-height:1.45}
+  .msg.me{align-self:flex-end;border-color:var(--blue);background:#0b2038}
+  .msg .mn{font-size:9.5px;color:var(--mut);display:block;margin-bottom:3px}
+  .login{max-width:330px;margin:26px auto;background:linear-gradient(180deg,#0b1727,#070f19);border:1px solid var(--bd);
+    border-radius:14px;padding:22px;box-shadow:0 0 60px -22px var(--blue)}
+  .login .lg-brand{display:flex;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:800;
+    letter-spacing:.14em;font-style:italic;background:linear-gradient(180deg,#fff,#9fd4ff 55%,#1e90ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .login .lg-sub{font-size:9px;letter-spacing:.32em;color:var(--mut);text-align:center;margin:6px 0 18px;font-style:italic}
+  .note{font-size:9.5px;color:var(--mut);letter-spacing:.14em;margin-top:14px;border-top:1px solid var(--bd);
+    padding-top:10px;text-align:center;font-style:italic}
+  .note b{color:var(--blue);font-style:normal}
+  .warn{font-size:11px;color:var(--pink);margin-top:6px;min-height:14px}
+  .banner{background:#0d1a2b;border:1px solid var(--pink);border-radius:8px;padding:10px;font-size:11.5px;color:var(--pink);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hud">
+  <div class="hud-top">
+    <div class="brand"><span class="play"></span><span class="bm"><b>A'M</b> STREAM</span>
+      <small id="brandSub">Digital Platform & Marketing</small></div>
+    <div class="hud-meta mono"><span class="dot"></span><span id="onlineCount">0</span> online<br><span id="clock">--:--</span><br>
+      <button class="ghost mono" id="logoutBtn" style="margin-top:5px;display:none">keluar</button></div>
+  </div>
+  <div class="bar" id="barAbsen" style="display:none"></div>
+</header>
+<nav class="tabs" id="tabs" style="display:none"></nav>
+<main id="view"><div class="panel"><div class="empty mono">menyambung...</div></div></main>
+<div class="note mono">powered by <b>A'M PROJECT</b></div>
+</div>
+</body>
+</html>
