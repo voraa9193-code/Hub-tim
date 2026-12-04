@@ -107,11 +107,10 @@
   .note b{color:var(--blue);font-style:normal}
   .warn{font-size:11px;color:var(--pink);margin-top:6px;min-height:14px}
   .banner{background:#0d1a2b;border:1px solid var(--pink);border-radius:8px;padding:10px;font-size:11.5px;color:var(--pink);margin-bottom:12px}
-  .hint{background:#081120;border:1px dashed var(--bd);border-radius:7px;padding:8px;font-size:10px;color:var(--mut);margin-bottom:12px;line-height:1.6}
-  .hint b{color:var(--lime)}
 </style>
 </head>
-<body><div class="wrap">
+<body>
+<div class="wrap">
 <header class="hud">
   <div class="hud-top">
     <div class="brand"><span class="play"></span><span class="bm"><b>A'M</b> STREAM</span>
@@ -124,12 +123,14 @@
 <nav class="tabs" id="tabs" style="display:none"></nav>
 <main id="view"><div class="panel"><div class="empty mono">memuat...</div></div></main>
 <div class="note mono">powered by <b>A'M PROJECT</b></div>
-</div><script>
-const DBK='hubtim_db_v1',SSK='hubtim_sess_v1';
+</div>
+<script>
+const SB='https://ootxithueovjcsbhjuub.supabase.co';
+const KEY='sb_publishable_H1arozjvnZpPIZ2YXATKGA_lh0GJgld';
+const SSK='hubtim_sess_v1';
 const SHIFTS=[{id:'pagi',label:'pagi',from:'06.00',to:'12.00'},{id:'siang',label:'siang',from:'12.00',to:'18.00'},{id:'sore',label:'sore',from:'18.00',to:'24.00'},{id:'malam',label:'malam',from:'00.00',to:'06.00'}];
-let D=null,sess=null,prof=null,tab='dash',focus=null,swapOpen=null,meSel='',err='',chatDraft='';
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D={emp:[],task:[],ann:[],shift:[],att:[],chat:[],req:[]},sess=null,prof=null,tab='dash',focus=null,swapOpen=null,meSel='',err='',chatDraft='';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const todayISO=()=>iso(new Date());
@@ -143,29 +144,59 @@ const myId=()=>sess?sess.uid:null;
 const empOf=id=>D.emp.find(e=>e.id===id);
 let pStart=iso(monday(0)),pEnd=iso(monday(0).getTime()+6*86400000);
 
-async function hash(s){
-  try{const b=new TextEncoder().encode(s);const h=await crypto.subtle.digest('SHA-256',b);
-    return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-  catch(e){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return 'x'+h.toString(16)}
+async function call(path,opt){
+  opt=opt||{};
+  const h={'apikey':KEY};
+  if(opt.body!==undefined)h['Content-Type']='application/json';
+  const tok=opt.noauth?null:(opt.token!==undefined?opt.token:(sess&&sess.at));
+  if(tok)h['Authorization']='Bearer '+tok;
+  if(opt.prefer)h['Prefer']=opt.prefer;
+  let r=await fetch(SB+path,{method:opt.method||'GET',headers:h,body:opt.body!==undefined?JSON.stringify(opt.body):undefined});
+  if(r.status===401&&sess&&sess.rt&&!opt.noauth&&!opt.retried){const ok=await refresh();if(ok)return call(path,Object.assign({},opt,{retried:true}))}
+  const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt}
+  if(!r.ok)throw new Error((data&&(data.message||data.msg||data.error_description))||('HTTP '+r.status));
+  return data;
 }
-function loadDB(){
-  try{D=JSON.parse(localStorage.getItem(DBK)||'null')}catch(e){D=null}
-  if(!D||typeof D!=='object')D={};
-  ['emp','task','ann','shift','att','chat','req'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
-  return D;
+async function refresh(){
+  try{const d=await call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.rt},noauth:true});
+    sess.at=d.access_token;sess.rt=d.refresh_token||sess.rt;localStorage.setItem(SSK,JSON.stringify(sess));return true}
+  catch(e){return false}
 }
-let bc=null;try{bc=new BroadcastChannel('hubtim_sync')}catch(e){}
-function save(){try{localStorage.setItem(DBK,JSON.stringify(D))}catch(e){err='penyimpanan browser penuh.'}if(bc)bc.postMessage(1)}
-if(bc)bc.onmessage=()=>{loadDB();render()};
-window.addEventListener('storage',e=>{if(e.key===DBK){loadDB();render()}});
-
+const db={
+  get:(t,q)=>call('/rest/v1/'+t+(q?'?'+q:'')),
+  post:(t,row)=>call('/rest/v1/'+t,{method:'POST',body:row,prefer:'return=representation'}),
+  patch:(t,id,row)=>call('/rest/v1/'+t+'?id=eq.'+id,{method:'PATCH',body:row}),
+  del:(t,id)=>call('/rest/v1/'+t+'?id=eq.'+id,{method:'DELETE'})
+};
+async function loadProf(){
+  const u=await call('/auth/v1/user');
+  sess.uid=u.id;sess.email=u.email;localStorage.setItem(SSK,JSON.stringify(sess));
+  const a=await db.get('profiles','id=eq.'+u.id+'&select=*');
+  prof=a&&a[0]||null;
+}
+async function loadAll(){
+  const t=todayISO();
+  try{
+    const r=await Promise.all([
+      db.get('profiles','select=*&order=full_name'),
+      db.get('tasks','select=*&order=created_at.desc'),
+      db.get('announcements','select=*&order=pinned.desc,created_at.desc'),
+      db.get('shifts','select=*&order=start_date'),
+      db.get('attendance','select=*&work_date=eq.'+t+'&order=at'),
+      db.get('messages','select=*&order=created_at&limit=150'),
+      db.get('swap_requests','select=*&order=created_at')]);
+    D.emp=r[0]||[];D.task=r[1]||[];D.ann=r[2]||[];D.shift=r[3]||[];D.att=r[4]||[];D.chat=r[5]||[];D.req=r[6]||[];
+    err='';
+  }catch(e){err='gagal memuat: '+e.message}
+}
 const online=id=>{const a=D.att.filter(x=>x.employee===id&&x.at.slice(0,10)===todayISO()).sort((p,q)=>p.at.localeCompare(q.at));return a.length?a[a.length-1].kind==='masuk':false};
 const logToday=()=>{const m={};D.att.filter(a=>a.at.slice(0,10)===todayISO()).forEach(a=>{m[a.employee]=m[a.employee]||{id:a.employee,name:(empOf(a.employee)||{}).full_name||'—',in:null,out:null};if(a.kind==='masuk')m[a.employee].in=hhmm(a.at);else m[a.employee].out=hhmm(a.at)});return Object.values(m)};
-function record(id,kind){
+async function record(id,kind){
   if(!id)return;const on=online(id);
   if(kind==='masuk'&&on){err='sudah tercatat masuk.';render();return}
   if(kind==='keluar'&&!on){err='belum tercatat masuk.';render();return}
-  D.att.push({id:uid(),employee:id,kind,at:new Date().toISOString()});save();render();
+  try{await db.post('attendance',{employee:id,kind})}catch(e){err=e.message}
+  render();
 }
 function renderBar(){
   const bar=document.getElementById('barAbsen');
@@ -188,12 +219,10 @@ function renderBar(){
 const ADMIN_TABS=[['dash','ringkasan'],['task','tugas'],['ann','pengumuman'],['shift','shift'],['team','karyawan'],['att','riwayat absen'],['chat','jalur chat'],['akun','akun']];
 const EMP_TABS=[['absen','absen'],['jadwal','jadwal'],['tugas','tugas'],['pengumuman','pengumuman'],['chat','chat'],['akun','akun']];
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;focus=null;swapOpen=null;render()});
-document.getElementById('logoutBtn').onclick=()=>{sess=null;prof=null;localStorage.removeItem(SSK);tab='dash';render()};
+document.getElementById('logoutBtn').onclick=async()=>{try{await call('/auth/v1/logout',{method:'POST'})}catch(e){}sess=null;prof=null;localStorage.removeItem(SSK);tab='dash';render()};
 setInterval(()=>{const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})},1000);
 
-function render(){
-  prof=sess?D.emp.find(e=>e.id===sess.uid)||null:null;
-  if(sess&&!prof){sess=null;localStorage.removeItem(SSK)}
+async function render(){
   const tabsEl=document.getElementById('tabs');const show=!!sess&&!!prof;
   tabsEl.style.display=show?'flex':'none';
   document.getElementById('barAbsen').style.display=show?'flex':'none';
@@ -201,7 +230,8 @@ function render(){
   document.getElementById('brandSub').textContent=show?(isAdmin()?'panel leader':'portal karyawan'):'Digital Platform & Marketing';
   const v=document.getElementById('view');
   if(!sess){v.innerHTML=viewLogin();bindLogin();return}
-  if(!prof){v.innerHTML='<div class="banner">akun ini tidak ada lagi.</div>';return}
+  if(!prof){v.innerHTML='<div class="banner">akun ini belum punya profil. minta leader membuatkan.</div>';return}
+  await loadAll();
   const list=isAdmin()?ADMIN_TABS:EMP_TABS;if(!list.some(t=>t[0]===tab))tab=list[0][0];
   tabsEl.innerHTML=list.map(t=>`<button data-tab="${t[0]}" class="mono ${tab===t[0]?'active':''}">${t[1]}</button>`).join('');
   document.getElementById('onlineCount').textContent=D.emp.filter(e=>online(e.id)).length;
@@ -210,9 +240,8 @@ function render(){
   v.innerHTML=(err?`<div class="banner">${esc(err)}</div>`:'')+body;err='';bind();
 }
 function viewLogin(){
-  const hint=D.emp.length<=1?`<div class="hint mono">akun awal<br>email <b>leader@am.local</b><br>sandi <b>leader123</b></div>`:'';
   return `<div class="login"><div class="lg-brand"><span class="play"></span><span>A'M STREAM</span></div>
-<div class="lg-sub mono">MASUK PANEL</div>${hint}
+<div class="lg-sub mono">MASUK PANEL</div>
 <div style="margin-bottom:9px"><span class="lbl-sm mono">EMAIL</span><input id="lgId" type="email" autocomplete="username"></div>
 <div><span class="lbl-sm mono">SANDI</span><input id="lgPw" type="password" autocomplete="current-password"></div>
 <div class="warn mono" id="lgWarn"></div><button class="btn mono" id="lgGo" style="width:100%;margin-top:4px">MASUK</button>
@@ -223,11 +252,11 @@ function bindLogin(){
     const w=document.getElementById('lgWarn');
     if(!em||!pw){w.textContent='email dan sandi wajib.';return}
     w.textContent='memeriksa...';
-    const u=D.emp.find(x=>(x.email||'').toLowerCase()===em.toLowerCase());
-    if(!u){w.textContent='email tidak terdaftar.';return}
-    if(u.pw!==await hash(pw)){w.textContent='sandi salah.';return}
-    sess={uid:u.id};localStorage.setItem(SSK,JSON.stringify(sess));
-    tab=u.role==='leader'?'dash':'absen';render();
+    try{
+      const d=await call('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw},noauth:true});
+      sess={at:d.access_token,rt:d.refresh_token};localStorage.setItem(SSK,JSON.stringify(sess));
+      await loadProf();tab=isAdmin()?'dash':'absen';render();
+    }catch(e){w.textContent=e.message}
   };
   document.getElementById('lgGo').onclick=go;
   document.getElementById('lgPw').onkeydown=e=>{if(e.key==='Enter')go()};
@@ -302,11 +331,8 @@ function viewChat(){return `<div class="panel"><h3 class="mono">CHAT TIM</h3><di
 <div class="row"><input id="chatIn" placeholder="tulis pesan..." value="${esc(chatDraft)}"><button class="btn" data-send>kirim</button></div></div>`}
 function viewAkun(){return `<div class="panel"><h3 class="mono">AKUN SAYA</h3><div class="mono" style="font-size:11px;color:var(--mut);margin-bottom:10px">${esc(prof.full_name)} · ${esc(prof.role)}</div>
 <div><span class="lbl-sm mono">SANDI BARU</span><input type="password" id="acNew"></div><div class="warn mono" id="acWarn"></div><button class="btn" data-saveac>simpan sandi</button></div>
-<div class="panel"><h3 class="mono">CADANGAN DATA</h3>
-<div class="row"><button class="ghost" data-export>unduh .json</button><button class="ghost" data-import>impor .json</button>
-<input type="file" id="impFile" accept="application/json" style="display:none"></div>
-<div class="note mono" style="border:none;text-align:left;padding:0;margin-top:9px">data hanya tersimpan di browser ini.</div>
-${isAdmin()?'<button class="ghost" data-reset style="margin-top:9px">hapus semua data</button>':''}</div>`}
+<div class="panel"><h3 class="mono">CADANGAN</h3><div class="row"><button class="ghost" data-export>unduh .json</button></div>
+<div class="note mono" style="border:none;text-align:left;padding:0;margin-top:9px">data tersimpan di server, semua perangkat melihat hal yang sama.</div></div>`}
 function viewEmpAbsen(){const log=logToday().filter(l=>l.id===myId());const t=todayISO();
   const mine=D.shift.filter(s=>s.employee===myId()&&s.start_date<=t&&s.end_date>=t);
   return `<div class="panel"><h3 class="mono">ABSEN HARI INI</h3><div class="big"><button class="b1 mono" data-clock-in2>MASUK</button><button class="b2 mono" data-clock-out2>KELUAR</button></div>
@@ -331,29 +357,30 @@ function bind(){
   v.querySelectorAll('[data-clock-in2]').forEach(b=>b.onclick=()=>record(myId(),'masuk'));
   v.querySelectorAll('[data-clock-out2]').forEach(b=>b.onclick=()=>record(myId(),'keluar'));
   v.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{focus=focus===b.dataset.focus?null:b.dataset.focus;render()});
-  v.querySelectorAll('[data-addtask]').forEach(b=>b.onclick=go(()=>{const t=document.getElementById('tTitle').value.trim();if(!t)return;
-    D.task.unshift({id:uid(),title:t,assignee:document.getElementById('tWho').value||null,priority:document.getElementById('tPri').value,status:'todo',created_at:new Date().toISOString()});save()}));
-  v.querySelectorAll('[data-adv]').forEach(b=>b.onclick=go(()=>{const t=D.task.find(x=>x.id===b.dataset.adv);if(!t)return;
-    t.status=t.status==='todo'?'proses':t.status==='proses'?'selesai':'todo';save()}));
-  v.querySelectorAll('[data-deltask]').forEach(b=>b.onclick=go(()=>{D.task=D.task.filter(x=>x.id!==b.dataset.deltask);save()}));
-  v.querySelectorAll('[data-addann]').forEach(b=>b.onclick=go(()=>{const t=document.getElementById('aTitle').value.trim();if(!t)return;
-    D.ann.unshift({id:uid(),title:t,body:document.getElementById('aBody').value.trim(),pinned:false,created_at:new Date().toISOString()});save()}));
-  v.querySelectorAll('[data-pin]').forEach(b=>b.onclick=go(()=>{const a=D.ann.find(x=>x.id===b.dataset.pin);if(!a)return;a.pinned=!a.pinned;save()}));
-  v.querySelectorAll('[data-delann]').forEach(b=>b.onclick=go(()=>{D.ann=D.ann.filter(x=>x.id!==b.dataset.delann);save()}));
+  v.querySelectorAll('[data-addtask]').forEach(b=>b.onclick=go(async()=>{const t=document.getElementById('tTitle').value.trim();if(!t)return;
+    await db.post('tasks',{title:t,assignee:document.getElementById('tWho').value||null,priority:document.getElementById('tPri').value})}));
+  v.querySelectorAll('[data-adv]').forEach(b=>b.onclick=go(async()=>{const t=D.task.find(x=>x.id===b.dataset.adv);if(!t)return;
+    const nx=t.status==='todo'?'proses':t.status==='proses'?'selesai':'todo';await db.patch('tasks',t.id,{status:nx})}));
+  v.querySelectorAll('[data-deltask]').forEach(b=>b.onclick=go(async()=>{await db.del('tasks',b.dataset.deltask)}));
+  v.querySelectorAll('[data-addann]').forEach(b=>b.onclick=go(async()=>{const t=document.getElementById('aTitle').value.trim();if(!t)return;
+    await db.post('announcements',{title:t,body:document.getElementById('aBody').value.trim()})}));
+  v.querySelectorAll('[data-pin]').forEach(b=>b.onclick=go(async()=>{const a=D.ann.find(x=>x.id===b.dataset.pin);if(!a)return;
+    await db.patch('announcements',a.id,{pinned:!a.pinned})}));
+  v.querySelectorAll('[data-delann]').forEach(b=>b.onclick=go(async()=>{await db.del('announcements',b.dataset.delann)}));
   v.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const o=+b.dataset.per;pStart=iso(monday(o));pEnd=iso(monday(o).getTime()+6*86400000);render()});
-  v.querySelectorAll('[data-addshift]').forEach(b=>b.onclick=go(()=>{const w=document.getElementById('sWarn');
+  v.querySelectorAll('[data-addshift]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('sWarn');
     const who=document.getElementById('sWho').value,blk=document.getElementById('sBlk').value;
     const d1=document.getElementById('sD1').value,d2=document.getElementById('sD2').value;
     if(!who){w.textContent='belum ada karyawan.';return}
     if(!d1||!d2){w.textContent='tanggal wajib.';return}
     if(d2<d1){w.textContent='tanggal terbalik.';return}
     if(D.shift.some(s=>s.employee===who&&s.shift===blk&&!(d2<s.start_date||d1>s.end_date))){w.textContent='bentrok dengan jadwal yang ada.';return}
-    D.shift.push({id:uid(),employee:who,shift:blk,start_date:d1,end_date:d2,is_swap:false});save()}));
-  v.querySelectorAll('[data-delshift]').forEach(b=>b.onclick=go(()=>{D.shift=D.shift.filter(x=>x.id!==b.dataset.delshift);save()}));
+    await db.post('shifts',{employee:who,shift:blk,start_date:d1,end_date:d2})}));
+  v.querySelectorAll('[data-delshift]').forEach(b=>b.onclick=go(async()=>{await db.del('shifts',b.dataset.delshift)}));
   v.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{swapOpen=swapOpen===b.dataset.swap?null:b.dataset.swap;render()});
   v.querySelectorAll('[data-mintatukar]').forEach(b=>b.onclick=()=>{swapOpen=swapOpen===b.dataset.mintatukar?null:b.dataset.mintatukar;render()});
   v.querySelectorAll('[data-closeswap]').forEach(b=>b.onclick=()=>{swapOpen=null;render()});
-  v.querySelectorAll('[data-doswap]').forEach(b=>b.onclick=go(()=>{const [sid,mode]=b.dataset.doswap.split('|');const w=document.getElementById('wWarn');
+  v.querySelectorAll('[data-doswap]').forEach(b=>b.onclick=go(async()=>{const [sid,mode]=b.dataset.doswap.split('|');const w=document.getElementById('wWarn');
     const s=D.shift.find(x=>x.id===sid);if(!s){w.textContent='shift hilang.';return}
     const target=document.getElementById('wWho').value,d1=document.getElementById('wD1').value,d2=document.getElementById('wD2').value;
     if(!target){w.textContent='belum ada orang lain.';return}
@@ -363,22 +390,22 @@ function bind(){
     const tgt=D.shift.find(x=>x.employee===target&&x.shift===s.shift&&x.start_date<=d1&&x.end_date>=d2);
     if(mode==='tukar'&&!tgt){w.textContent='orang itu tidak punya blok sama di tanggal itu.';return}
     const add=[];
-    if(s.start_date<d1)add.push({id:uid(),employee:s.employee,shift:s.shift,start_date:s.start_date,end_date:shiftDay(d1,-1),is_swap:s.is_swap});
-    if(d2<s.end_date)add.push({id:uid(),employee:s.employee,shift:s.shift,start_date:shiftDay(d2,1),end_date:s.end_date,is_swap:s.is_swap});
-    add.push({id:uid(),employee:target,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
+    if(s.start_date<d1)add.push({employee:s.employee,shift:s.shift,start_date:s.start_date,end_date:shiftDay(d1,-1),is_swap:s.is_swap});
+    if(d2<s.end_date)add.push({employee:s.employee,shift:s.shift,start_date:shiftDay(d2,1),end_date:s.end_date,is_swap:s.is_swap});
+    add.push({employee:target,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
     if(mode==='tukar'&&tgt){
-      if(tgt.start_date<d1)add.push({id:uid(),employee:target,shift:s.shift,start_date:tgt.start_date,end_date:shiftDay(d1,-1),is_swap:tgt.is_swap});
-      if(d2<tgt.end_date)add.push({id:uid(),employee:target,shift:s.shift,start_date:shiftDay(d2,1),end_date:tgt.end_date,is_swap:tgt.is_swap});
-      add.push({id:uid(),employee:s.employee,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
-      D.shift=D.shift.filter(x=>x.id!==tgt.id)}
-    D.shift=D.shift.filter(x=>x.id!==s.id);
-    D.shift=D.shift.concat(add);swapOpen=null;save()}));
-  v.querySelectorAll('[data-kirimreq]').forEach(b=>b.onclick=go(()=>{const w=document.getElementById('rWarn');const s=D.shift.find(x=>x.id===b.dataset.kirimreq);if(!s)return;
+      if(tgt.start_date<d1)add.push({employee:target,shift:s.shift,start_date:tgt.start_date,end_date:shiftDay(d1,-1),is_swap:tgt.is_swap});
+      if(d2<tgt.end_date)add.push({employee:target,shift:s.shift,start_date:shiftDay(d2,1),end_date:tgt.end_date,is_swap:tgt.is_swap});
+      add.push({employee:s.employee,shift:s.shift,start_date:d1,end_date:d2,is_swap:true});
+      await db.del('shifts',tgt.id)}
+    await db.del('shifts',s.id);
+    await db.post('shifts',add);swapOpen=null}));
+  v.querySelectorAll('[data-kirimreq]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('rWarn');const s=D.shift.find(x=>x.id===b.dataset.kirimreq);if(!s)return;
     const d=document.getElementById('rD').value;if(!d){w.textContent='pilih tanggal.';return}
-    D.req.unshift({id:uid(),employee:myId(),shift_id:s.id,req_date:d,note:document.getElementById('rN').value.trim(),created_at:new Date().toISOString()});swapOpen=null;save()}));
-  v.querySelectorAll('[data-approve]').forEach(b=>b.onclick=go(()=>{const r=D.req.find(x=>x.id===b.dataset.approve);if(!r)return;
-    D.req=D.req.filter(x=>x.id!==r.id);tab='shift';swapOpen=r.shift_id;save()}));
-  v.querySelectorAll('[data-rejreq]').forEach(b=>b.onclick=go(()=>{D.req=D.req.filter(x=>x.id!==b.dataset.rejreq);save()}));
+    await db.post('swap_requests',{employee:myId(),shift_id:s.id,req_date:d,note:document.getElementById('rN').value.trim()});swapOpen=null}));
+  v.querySelectorAll('[data-approve]').forEach(b=>b.onclick=go(async()=>{const r=D.req.find(x=>x.id===b.dataset.approve);if(!r)return;
+    await db.del('swap_requests',r.id);tab='shift';swapOpen=r.shift_id}));
+  v.querySelectorAll('[data-rejreq]').forEach(b=>b.onclick=go(async()=>{await db.del('swap_requests',b.dataset.rejreq)}));
   v.querySelectorAll('[data-addemp]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('eWarn');
     const n=document.getElementById('eName').value.trim(),j=document.getElementById('eRole').value.trim();
     const em=document.getElementById('eMail').value.trim(),pw=document.getElementById('ePass').value;
@@ -386,48 +413,32 @@ function bind(){
     if(!/^\S+@\S+\.\S+$/.test(em)){w.textContent='email tidak sah.';return}
     if(D.emp.some(e=>(e.email||'').toLowerCase()===em.toLowerCase())){w.textContent='email sudah dipakai.';return}
     if(pw.length<6){w.textContent='sandi minimal 6.';return}
-    D.emp.push({id:uid(),email:em,pw:await hash(pw),full_name:n,job:j,role:'karyawan',created_at:new Date().toISOString()});save()}));
-  v.querySelectorAll('[data-delemp]').forEach(b=>b.onclick=go(()=>{const id=b.dataset.delemp;if(id===myId())return;
-    D.emp=D.emp.filter(e=>e.id!==id);D.task.forEach(t=>{if(t.assignee===id)t.assignee=null});
-    D.shift=D.shift.filter(s=>s.employee!==id);D.att=D.att.filter(a=>a.employee!==id);D.req=D.req.filter(r=>r.employee!==id);save()}));
+    w.textContent='membuat akun...';
+    await call('/auth/v1/signup',{method:'POST',body:{email:em,password:pw,data:{full_name:n,job:j}},prefer:'return=representation'});
+    await new Promise(r=>setTimeout(r,700))}));
+  v.querySelectorAll('[data-delemp]').forEach(b=>b.onclick=go(async()=>{const id=b.dataset.delemp;if(id===myId())return;
+    await db.del('profiles',id)}));
   v.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>record(b.dataset.in,'masuk'));
   v.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>record(b.dataset.out,'keluar'));
   v.querySelectorAll('[data-saveac]').forEach(b=>b.onclick=go(async()=>{const w=document.getElementById('acWarn');const np=document.getElementById('acNew').value;
     if(np.length<6){w.textContent='minimal 6 karakter.';return}
-    prof.pw=await hash(np);save();w.textContent='sandi tersimpan.'}));
+    await call('/auth/v1/user',{method:'PUT',body:{password:np}});w.textContent='sandi tersimpan.'}));
   v.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{
     const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hubtim-'+todayISO()+'.json';a.click()});
-  v.querySelectorAll('[data-import]').forEach(b=>b.onclick=()=>document.getElementById('impFile').click());
-  const imp=document.getElementById('impFile');
-  if(imp)imp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-    r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.emp))throw new Error('format tidak dikenal');
-      ['emp','task','ann','shift','att','chat','req'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
-      D=o;save();render()}catch(x){alert('gagal impor: '+x.message)}};r.readAsText(f)};
-  v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{if(!confirm('hapus semua data di browser ini?'))return;
-    localStorage.removeItem(DBK);localStorage.removeItem(SSK);sess=null;prof=null;boot()});
   const ci=document.getElementById('chatIn');
   if(ci){
     ci.value=chatDraft;
     ci.oninput=()=>{chatDraft=ci.value};
     ci.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();kirim()}};
   }
-  const kirim=()=>go(()=>{const t=ci.value.trim();if(!t)return;
-    D.chat.push({id:uid(),sender:myId(),body:t,created_at:new Date().toISOString()});chatDraft='';save()})();
+  const kirim=()=>go(async()=>{const t=ci.value.trim();if(!t)return;
+    await db.post('messages',{sender:myId(),body:t});chatDraft=''})();
   v.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>kirim());
 }
-async function seed(){
-  if(D.emp.length)return;
-  D.emp.push({id:uid(),email:'leader@am.local',pw:await hash('leader123'),full_name:'Leader A\'M',job:'Leader',role:'leader',created_at:new Date().toISOString()});
-  save();
-}
 async function boot(){
-  loadDB();
   try{sess=JSON.parse(localStorage.getItem(SSK)||'null')}catch(e){sess=null}
-  if(sess&&!D.emp.some(e=>e.id===sess.uid)){sess=null;localStorage.removeItem(SSK)}
-  await seed();
-  prof=sess?D.emp.find(e=>e.id===sess.uid)||null:null;
-  if(prof)tab=prof.role==='leader'?'dash':'absen';
+  if(sess&&sess.at){try{await loadProf();tab=isAdmin()?'dash':'absen'}catch(e){sess=null;localStorage.removeItem(SSK)}}
   render();
 }
 boot();
