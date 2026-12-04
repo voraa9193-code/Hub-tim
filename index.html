@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A'm Stream — Hub Tim</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1e90ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A'm Stream">
+<link rel="apple-touch-icon" href="/icon.svg">
 <style>
   :root{--blue:#1e90ff;--cyan:#22d3ee;--lime:#9ee62a;--pink:#f472b6;--vio:#a78bfa;
     --bg:#04080f;--fg:#dce9f7;--mut:#7e93ab;--card:#0a1421;--inp:#081120;--bd:#173355}
@@ -443,5 +448,6 @@ async function boot(){
 }
 boot();
 </script>
+  <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');</script>
 </body>
 </html>
